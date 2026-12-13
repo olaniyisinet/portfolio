@@ -43,6 +43,21 @@ em.s{font-family:var(--serif);font-style:italic;font-weight:400}
 .nav a.l.on{background:var(--ink);color:var(--paper)}
 .nav .hire{background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
 
+.nav{transition:transform .35s ease,opacity .35s ease}
+.nav.hide{transform:translate(-50%,-140%);opacity:0}
+.menu-btn{display:none;margin-left:auto;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:9px 16px;font:600 14px var(--display);cursor:pointer}
+.mnav{position:fixed;top:72px;left:12px;right:12px;z-index:29;background:var(--white);border:1px solid var(--rule);border-radius:20px;padding:10px;box-shadow:0 18px 40px rgba(27,26,23,.14);display:grid;gap:2px}
+.mnav[hidden]{display:none}
+.mnav a{display:flex;gap:14px;align-items:center;padding:13px 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:17px}
+.mnav a span{font-family:var(--mono);font-size:12px;color:var(--forest);width:20px}
+.mnav a:active,.mnav a:hover{background:var(--paper-2)}
+.mnav .mcta{justify-content:center;background:var(--ink);color:var(--paper);margin-top:6px}
+@media (max-width:760px){
+  .nav{left:12px;right:12px;transform:none;max-width:none;padding:6px 6px 6px 16px}
+  .nav.hide{transform:translateY(-140%)}
+  .nav ul,.nav .hire{display:none}
+  .menu-btn{display:block}
+}
 /* hero */
 .hero{min-height:100vh;padding:130px 0 60px;display:flex;align-items:center}
 .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:end}
@@ -243,7 +258,19 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:16px;f
     <li><a class="l" href="#experience">Experience</a></li>
   </ul>
   <a class="hire" href="#contact">Get in touch</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mnav">Menu</button>
 </nav>
+<div class="mnav" id="mnav" hidden>
+  <a href="#leadership"><span>01</span>Leadership</a>
+  <a href="#engineering"><span>02</span>Engineering</a>
+  <a href="#erp"><span>03</span>ERP</a>
+  <a href="#automation"><span>04</span>Automation and AI</a>
+  <a href="#fintech"><span>05</span>Payments and fintech</a>
+  <a href="#data"><span>06</span>Data and BI</a>
+  <a href="#work"><span>→</span>Selected work</a>
+  <a href="#experience"><span>→</span>Experience</a>
+  <a href="#contact" class="mcta">Get in touch</a>
+</div>
 
 <header class="hero" id="top">
   <div class="wrap">
@@ -526,6 +553,17 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:16px;f
   }
   addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
+  // mobile menu + hide on scroll
+  var nav=document.querySelector('.nav'), mb=document.getElementById('menuBtn'), mn=document.getElementById('mnav'), lastY=scrollY;
+  function closeMenu(){ mn.hidden=true; mb.setAttribute('aria-expanded','false'); mb.textContent='Menu'; }
+  mb.addEventListener('click',function(){ var open=mn.hidden; mn.hidden=!open; mb.setAttribute('aria-expanded',String(open)); mb.textContent=open?'Close':'Menu'; });
+  mn.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',closeMenu); });
+  addEventListener('scroll',function(){
+    var y=scrollY;
+    if(!mn.hidden){ lastY=y; return; }
+    nav.classList.toggle('hide', y>lastY && y>140);
+    lastY=y;
+  },{passive:true});
   // drag to scroll cases
   var hs = document.querySelector('.hscroll'), down = false, sx = 0, sl = 0;
   hs.addEventListener('mousedown', function(e){ down = true; sx = e.pageX; sl = hs.scrollLeft; hs.style.cursor = 'grabbing'; });
